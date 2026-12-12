@@ -15,8 +15,9 @@ export default async function handler(req, res) {
   try {
     const sorteio = await obterSorteio();
     // HSETNX é atômico: só a primeira tentativa para cada pessoa passa.
-    const primeiraVez = await redis.hsetnx(CHAVE_VISTOS, id, new Date().toISOString());
-    if (!primeiraVez) {
+    const r = await redis();
+    const primeiraVez = await r.hSetNX(CHAVE_VISTOS, id, new Date().toISOString());
+    if (!Number(primeiraVez)) {
       return res.status(409).json({ erro: "ja_viu" });
     }
     return res.status(200).json({ amigo: sorteio[id] });

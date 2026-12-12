@@ -16,13 +16,14 @@ export default async function handler(req, res) {
   if (token !== segredo) return res.status(401).json({ erro: "token_invalido" });
 
   try {
+    const r = await redis();
     if (acao === "liberar") {
       if (!PESSOAS.some((p) => p.id === id)) return res.status(400).json({ erro: "pessoa_invalida" });
-      await redis.hdel(CHAVE_VISTOS, id);
+      await r.hDel(CHAVE_VISTOS, id);
       return res.status(200).json({ ok: true, liberado: id });
     }
     if (acao === "resortear") {
-      await redis.del(CHAVE_SORTEIO, CHAVE_VISTOS);
+      await r.del([CHAVE_SORTEIO, CHAVE_VISTOS]);
       return res.status(200).json({ ok: true, resorteado: true });
     }
     return res.status(400).json({ erro: "acao_invalida" });

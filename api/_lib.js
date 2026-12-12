@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { Redis } from "@upstash/redis";
+import { createClient } from "redis";
 
 export const PESSOAS = [
   { id: "renato", nome: "Renato" },
@@ -15,13 +15,24 @@ export const PESSOAS = [
   { id: "neves", nome: "Neves" },
 ];
 
-export const redis = new Redis({
-  url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN,
-});
-
 export const CHAVE_SORTEIO = "amigo:sorteio";
 export const CHAVE_VISTOS = "amigo:vistos";
+
+// Uma conexão por instância da função, reaproveitada entre requisições.
+let conexao = null;
+export function redis() {
+  if (!conexao) {
+    const url = process.env.REDIS_URL;
+    if (!url) throw new Error("REDIS_URL não configurada");
+    const cliente = createClient({ url });
+    cliente.on("error", (e) => console.error("redis:", e.message));
+    conexao = cliente.connect().then(() => cliente).catch((e) => {
+      conexao = null;
+      throw e;
+    });
+  }
+  return conexao;
+}
 
 // Sattolo: gera um único ciclo, então ninguém tira a si mesmo
 // e todo mundo é tirado exatamente uma vez.
@@ -39,10 +50,13 @@ function gerarSorteio() {
 // Cria o sorteio uma única vez (SET NX) e sempre devolve o que está salvo,
 // mesmo que duas pessoas abram ao mesmo tempo.
 export async function obterSorteio() {
-  const salvo = await redis.get(CHAVE_SORTEIO);
-  if (salvo) return salvo;
-  await redis.set(CHAVE_SORTEIO, gerarSorteio(), { nx: true });
-  return redis.get(CHAVE_SORTEIO);
+  const r = await redis();
+  let salvo = await r.get(CHAVE_SORTEIO);
+  if (!salvo) {
+    await r.set(CHAVE_SORTEIO, JSON.stringify(gerarSorteio()), { NX: true });
+    salvo = await r.get(CHAVE_SORTEIO);
+  }
+  return JSON.parse(salvo);
 }
 
 export function semCache(res) {
