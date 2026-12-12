@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1729">
+<title>Amigo Invisível</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root {
+  --noite: #0e1729;
+  --noite-2: #17233b;
+  --linha: #2a3a58;
+  --texto: #eef2f8;
+  --suave: #9eafc9;
+  --ouro: #f0c35a;
+  --verde: #34c77b;
+  --verde-fundo: #12392a;
+  --vermelho: #ef5a5f;
+  --vermelho-fundo: #3a1c25;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Figtree", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #ffffff55 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 9%, #ffffff44 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 64% 32%, #ffffff33 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 62%, #ffffff33 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 70%, #ffffff44 50%, transparent 51%),
+    radial-gradient(120% 70% at 50% 0%, #1c2d4d 0%, var(--noite) 60%) fixed,
+    var(--noite);
+  color: var(--texto);
+  font-family: var(--f-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+.palco {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 40px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.topo { display: flex; flex-direction: column; gap: 8px; }
+.selo {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  font-weight: 600;
+}
+h1, h2 {
+  font-family: var(--f-display);
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(36px, 9vw, 52px); letter-spacing: -.02em; }
+h2 { font-size: clamp(26px, 6.5vw, 34px); letter-spacing: -.01em; }
+p { margin: 0; }
+.lead { color: var(--suave); max-width: 46ch; }
+
+.placar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+.placar span { display: inline-flex; align-items: center; gap: 6px; }
+.ponto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.ponto.v { background: var(--verde); }
+.ponto.r { background: var(--vermelho); }
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 520px) { .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nome {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  border-radius: 12px;
+  border: 1.5px solid;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.nome b {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.nome small { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.nome.livre { background: var(--verde-fundo); border-color: var(--verde); color: var(--texto); }
+.nome.livre small { color: var(--verde); }
+.nome.livre:hover { transform: translateY(-2px); }
+.nome.visto { background: var(--vermelho-fundo); border-color: var(--vermelho); color: var(--suave); cursor: not-allowed; }
+.nome.visto b { text-decoration: line-through; text-decoration-color: var(--vermelho); }
+.nome.visto small { color: var(--vermelho); }
+.nome.carregando { background: var(--noite-2); border-color: var(--linha); color: var(--suave); cursor: wait; }
+
+.cartao {
+  background: var(--noite-2);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.acoes { display: flex; flex-direction: column; gap: 10px; }
+.botao {
+  font: inherit;
+  font-weight: 600;
+  font-size: 17px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  border: 0;
+  cursor: pointer;
+  background: var(--ouro);
+  color: var(--noite);
+}
+.botao.secundario { background: transparent; color: var(--suave); border: 1px solid var(--linha); }
+.botao:disabled { opacity: .6; cursor: wait; }
+button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 3px; }
+
+.olho {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--noite);
+  border: 1px solid var(--linha);
+}
+.revelado { text-align: center; align-items: center; border-color: var(--ouro); }
+.revelado .rotulo { color: var(--suave); font-size: 15px; }
+.revelado .sorteado {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(44px, 14vw, 72px);
+  line-height: 1;
+  color: var(--ouro);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  animation: surgir .6s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes surgir { from { transform: scale(.85); opacity: .2; } to { transform: none; opacity: 1; } }
+.aviso {
+  background: var(--vermelho-fundo);
+  border: 1px solid var(--vermelho);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-weight: 500;
+  text-align: left;
+}
+.aviso strong { color: var(--vermelho); }
+.nota { font-size: 14px; color: var(--suave); }
+.erro { color: var(--vermelho); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .revelado .sorteado { animation: none; }
+  .nome { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="palco">
+  <header class="topo">
+    <span class="selo">Sorteio de Natal · 11 pessoas</span>
+    <h1>Amigo Invisível</h1>
+    <p class="lead">Toque no <strong>seu próprio nome</strong> para descobrir quem você tirou. Cada pessoa só pode ver uma vez.</p>
+  </header>
+  <section id="tela"></section>
+</main>
+
+<script>
+const PESSOAS = [
+  { id: "renato", nome: "Renato" },
+  { id: "carol", nome: "Carol" },
+  { id: "caio", nome: "Caio" },
+  { id: "clenda", nome: "Clenda" },
+  { id: "clecio", nome: "Clécio" },
+  { id: "boca", nome: "Boca" },
+  { id: "cleide", nome: "Cleide" },
+  { id: "gabriel", nome: "Gabriel" },
+  { id: "matheus", nome: "Matheus" },
+  { id: "lourdes", nome: "Lourdes" },
+  { id: "neves", nome: "Neves" },
+];
+
+const estado = {
+  carregado: false,
+  falhaStatus: false,
+  vistos: new Set(),
+  tela: "lista",          // lista | confirmar | privacidade | revelado
+  pessoa: null,
+  amigo: null,
+  ocupado: false,
+  erro: "",
+};
+
+const tela = document.getElementById("tela");
+
+function el(tag, attrs = {}, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, "");
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) if (f != null) n.append(f);
+  return n;
+}
+
+function render() {
+  tela.replaceChildren(
+    estado.tela === "lista" ? telaLista() :
+    estado.tela === "confirmar" ? telaConfirmar() :
+    estado.tela === "privacidade" ? telaPrivacidade() :
+    telaRevelado()
+  );
+}
+
+function telaLista() {
+  const vistos = PESSOAS.filter(p => estado.vistos.has(p.id)).length;
+  const frag = el("div", { style: "display:flex;flex-direction:column;gap:16px" });
+
+  frag.append(el("div", { class: "placar", "aria-live": "polite" },
+    el("span", {}, el("i", { class: "ponto v" }), `${PESSOAS.length - vistos} ainda podem ver`),
+    el("span", {}, el("i", { class: "ponto r" }), `${vistos} já viram`)
+  ));
+
+  const ul = el("ul", { class: "lista" });
+  for (const p of PESSOAS) {
+    const visto = estado.vistos.has(p.id);
+    let cls = "nome livre", sub = "Toque para ver";
+    if (!estado.carregado) { cls = "nome carregando"; sub = "Carregando…"; }
+    else if (visto) { cls = "nome visto"; sub = "Já viu"; }
+    ul.append(el("li", {}, el("button", {
+      class: cls,
+      type: "button",
+      disabled: !estado.carregado || visto,
+      "aria-label": visto ? `${p.nome}, já viu` : `${p.nome}, disponível`,
+      onclick: () => { estado.pessoa = p; estado.erro = ""; estado.tela = "confirmar"; render(); },
+    }, el("b", {}, p.nome), el("small", {}, sub))));
+  }
+  frag.append(ul);
+
+  if (estado.falhaStatus) {
+    frag.append(el("p", { class: "erro" }, "Sem conexão com o servidor. A lista pode estar desatualizada; tentando de novo…"));
+  }
+  return frag;
+}
+
+function telaConfirmar() {
+  const p = estado.pessoa;
+  return el("div", { class: "cartao" },
+    el("span", { class: "selo" }, "Passo 1 de 2"),
+    el("h2", {}, `Você é ${p.nome}?`),
+    el("p", { class: "lead" }, `Só continue se você for ${p.nome}. Depois de ver, esse nome fica bloqueado na lista para sempre.`),
+    el("div", { class: "acoes" },
+      el("button", { class: "botao", type: "button", onclick: () => { estado.tela = "privacidade"; render(); } }, "Mostrar meu amigo invisível"),
+      el("button", { class: "botao secundario", type: "button", onclick: voltar }, "Não sou eu, voltar")
+    )
+  );
+}
+
+function iconeOlho() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "30"); s.setAttribute("height", "30");
+  s.innerHTML = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="#f0c35a" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#f0c35a"/><path d="M4 4l16 16" stroke="#ef5a5f" stroke-width="2" stroke-linecap="round"/>';
+  return s;
+}
+
+function telaPrivacidade() {
+  return el("div", { class: "cartao" },
+    el("div", { class: "olho", "aria-hidden": "true" }, iconeOlho()),
+    el("span", { class: "selo" }, "Passo 2 de 2"),
+    el("h2", {}, "Tem alguém olhando atrás de você?"),
+    el("p", { class: "lead" }, "Olhe em volta. Confirme que ninguém está vendo a sua tela antes de continuar."),
+    estado.erro ? el("p", { class: "erro" }, estado.erro) : null,
+    el("div", { class: "acoes" },
+      el("button", { class: "botao", type: "button", disabled: estado.ocupado, onclick: revelar },
+        estado.ocupado ? "Abrindo…" : "Ninguém está olhando, pode mostrar"),
+      el("button", { class: "botao secundario", type: "button", disabled: estado.ocupado, onclick: voltar }, "Cancelar")
+    )
+  );
+}
+
+function telaRevelado() {
+  return el("div", { class: "cartao revelado" },
+    el("p", { class: "rotulo" }, `${estado.pessoa.nome}, o seu amigo invisível é`),
+    el("p", { class: "sorteado" }, estado.amigo),
+    el("div", { class: "aviso" },
+      el("strong", {}, "Anote esse nome agora. "),
+      "Não será possível olhar novamente. Assim que você sair desta tela, o seu nome fica vermelho na lista."
+    ),
+    el("div", { class: "acoes" },
+      el("button", { class: "botao", type: "button", onclick: voltar }, "Já anotei, voltar para a lista")
+    )
+  );
+}
+
+function voltar() {
+  estado.tela = "lista";
+  estado.pessoa = null;
+  estado.amigo = null;
+  estado.erro = "";
+  render();
+  atualizarStatus();
+}
+
+async function revelar() {
+  const p = estado.pessoa;
+  if (estado.ocupado) return;
+  estado.ocupado = true; estado.erro = ""; render();
+  try {
+    const r = await fetch("/api/revelar", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: p.id }),
+    });
+    const corpo = await r.json().catch(() => ({}));
+    estado.ocupado = false;
+    if (r.status === 409) {
+      estado.vistos.add(p.id);
+      estado.erro = `${p.nome} já viu o amigo invisível. Não dá para ver de novo.`;
+      render();
+      return;
+    }
+    if (!r.ok || !corpo.amigo) throw new Error("falha");
+    estado.vistos.add(p.id);
+    estado.amigo = corpo.amigo;
+    estado.tela = "revelado";
+    render();
+  } catch (e) {
+    estado.ocupado = false;
+    estado.erro = "Não foi possível abrir agora. Verifique a internet e tente de novo.";
+    render();
+  }
+}
+
+let buscando = false;
+async function atualizarStatus() {
+  if (buscando) return;
+  buscando = true;
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    if (!r.ok) throw new Error("status " + r.status);
+    const { vistos } = await r.json();
+    estado.vistos = new Set(vistos);
+    estado.carregado = true;
+    estado.falhaStatus = false;
+  } catch (e) {
+    estado.falhaStatus = true;
+  } finally {
+    buscando = false;
+    if (estado.tela === "lista") render();
+  }
+}
+
+render();
+atualizarStatus();
+setInterval(() => { if (!document.hidden) atualizarStatus(); }, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizarStatus(); });
+</script>
+</body>
+</html>
