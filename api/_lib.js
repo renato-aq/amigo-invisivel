@@ -10,13 +10,12 @@ export const PESSOAS = [
   { id: "boca", nome: "Boca" },
   { id: "cleide", nome: "Cleide" },
   { id: "gabriel", nome: "Gabriel" },
-  { id: "matheus", nome: "Matheus" },
   { id: "lourdes", nome: "Lourdes" },
   { id: "neves", nome: "Neves" },
 ];
 
-export const CHAVE_SORTEIO = "amigo:sorteio";
-export const CHAVE_VISTOS = "amigo:vistos";
+export const CHAVE_SORTEIO = "amigo:v2:sorteio";
+export const CHAVE_VISTOS = "amigo:v2:vistos";
 
 // Uma conexão por instância da função, reaproveitada entre requisições.
 let conexao = null;
